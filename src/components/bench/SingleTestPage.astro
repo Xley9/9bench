@@ -10,6 +10,7 @@
  * score runs below 65% weight), so it never enters the ranking pools.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import GpuDiagnosisNotice from './GpuDiagnosisNotice.astro';
 
 export interface Props {
   kind: 'ram' | 'gpu' | 'cpu';
@@ -44,6 +45,8 @@ const OTHERS = [
       <h1 class="st__h1">{h1}</h1>
       <p class="st__lede">{lede}</p>
     </section>
+
+    {kind === 'gpu' && <GpuDiagnosisNotice id="gpu-diag-live" />}
 
     <section class="st__panel" aria-live="polite">
       <div class="st__panel-head">
@@ -87,11 +90,19 @@ const OTHERS = [
   import { runWebGPUBench } from '../../bench/webgpu-test';
   import { runCPUBench } from '../../bench/cpu-test';
   import { gpuScore, cpuSingleScore, cpuMultiScore, ramScore } from '../../bench/scores';
+  import { diagnoseLive, renderDiagnosis } from '../../bench/diagnosis';
 
   type Row = { label: string; value: string; sub?: string; big?: boolean };
 
   const root = document.querySelector<HTMLElement>('[data-single-test]');
   if (root) init(root);
+
+  // Stage-1 diagnosis before the GPU test: software renderer or no WebGPU.
+  if (root?.dataset.singleTest === 'gpu') {
+    import('../../bench/hardware-detect').then(({ detectHardware }) => detectHardware())
+      .then(hw => renderDiagnosis(document.getElementById('gpu-diag-live'), diagnoseLive(hw.gpu.name)))
+      .catch(() => {});
+  }
 
   function init(root: HTMLElement) {
     const kind = root.dataset.singleTest as 'ram' | 'gpu' | 'cpu';

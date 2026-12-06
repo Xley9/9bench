@@ -1,0 +1,75 @@
+---
+/**
+ * Hidden notice filled by renderDiagnosis() from src/bench/diagnosis.ts.
+ * Pass an id so the page script can find it.
+ */
+export interface Props { id: string }
+const { id } = Astro.props;
+---
+<aside id={id} class="diag-notice" role="status" hidden>
+  <span class="diag-notice__icon" aria-hidden="true">!</span>
+  <div class="diag-notice__body">
+    <strong data-diag-title>—</strong>
+    <p data-diag-body>—</p>
+    <ul class="diag-notice__steps" data-diag-steps></ul>
+    <p class="diag-notice__foot" data-diag-foot></p>
+  </div>
+</aside>
+
+<style is:global>
+  .diag-notice {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px 20px;
+    margin: 0 0 28px 0;
+    border-left: 3px solid var(--warn);
+    background: rgba(255, 87, 34, 0.05);
+  }
+  .diag-notice[hidden] { display: none; }
+  .diag-notice__icon {
+    flex: 0 0 auto;
+    width: 24px; height: 24px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--warn);
+    color: var(--warn);
+    font-family: var(--mono); font-weight: 700; font-size: 14px;
+  }
+  .diag-notice__body { min-width: 0; }
+  .diag-notice__body strong {
+    display: block;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--warn);
+    margin-bottom: 6px;
+  }
+  .diag-notice__body p {
+    margin: 0 0 10px;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--fg-2);
+    overflow-wrap: anywhere;
+  }
+  .diag-notice__steps {
+    margin: 0 0 10px;
+    padding-left: 18px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--fg-2);
+  }
+  .diag-notice__steps li { margin-bottom: 5px; }
+  .diag-notice__steps strong {
+    display: inline;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--fg);
+    margin: 0;
+  }
+  .diag-notice__foot { font-size: 13px !important; color: var(--fg-3) !important; margin: 0 !important; }
+</style>

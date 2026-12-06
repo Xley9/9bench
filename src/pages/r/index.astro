@@ -14,6 +14,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TruthDisclaimer from '../../components/bench/TruthDisclaimer.astro';
+import GpuDiagnosisNotice from '../../components/bench/GpuDiagnosisNotice.astro';
 import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
 ---
 
@@ -129,6 +130,9 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
           <p class="result__rank font-mono" id="result-rank">—</p>
         </div>
       </section>
+
+      <!-- GPU diagnosis (software renderer / no GPU measurement) — diagnosis.ts -->
+      <GpuDiagnosisNotice id="gpu-diag" />
 
       <!-- ── Component imbalance callout (Phase G.4) ─────────────── -->
       <!-- Visible only when an imbalance is detected (RAM browser-cap excluded).
@@ -1421,6 +1425,7 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
   import { toPng } from 'html-to-image';
   import { runLLMLiveTest, formatTPS, type LLMTestProgress, type LLMTestResult } from '../../bench/llm-live-test';
   import { probeMemoryHeadroom } from '../../bench/ai-capabilities';
+  import { diagnoseStored, renderDiagnosis } from '../../bench/diagnosis';
 
   // AI tier label + color helper. Inlined here (rather than importing
   // the full ai-capabilities module) because Astro tree-shakes the
@@ -2311,6 +2316,8 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
       // without WebGPU — so the name is usually present even when nothing was
       // benchmarked. Printing "Mali-G610" next to a GPU score would imply we
       // measured it.
+      // Stage-1 diagnosis: software renderer or no GPU name + no measurement.
+      renderDiagnosis(document.getElementById('gpu-diag'), diagnoseStored(r.gpu?.name, Number(r.gpu?.gflops ?? 0)));
       setText('#hw-gpu', gpuMeasured
         ? (r.gpu.name || 'Browser hides this — re-test to add manually')
         : (r.gpu.name

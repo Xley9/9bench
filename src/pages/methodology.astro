@@ -525,6 +525,21 @@ const FAQ = [
         </li>
       </ul>
 
+      <h3 class="methodology__h3">v3.9 — December 6, 2026</h3>
+      <ul class="methodology__list">
+        <li>
+          <strong>Diagnosis when the GPU could not be measured.</strong> 707 of 15,526 stored runs
+          (4.6%, as of December 6) came from a browser drawing with a software stand-in instead of the
+          graphics card (renderer “Microsoft Basic Render Driver”, “SwiftShader” or “llvmpipe”); the
+          result page only said “no WebGPU”. Result pages and the test pages now say what that means
+          and how to switch hardware acceleration back on. The rule is only the renderer string the
+          browser reports; when a stored run has neither a GPU name nor a GPU measurement, a softer
+          notice lists the possible causes, because we cannot tell them apart. We do not claim to
+          detect a second GPU: Chrome on Windows ignores the request for the high-performance GPU, so
+          a page cannot see one. No score or formula changes.
+        </li>
+      </ul>
+
       <h3 class="methodology__h3">v3.8 — November 27, 2026</h3>
       <ul class="methodology__list">
         <li>

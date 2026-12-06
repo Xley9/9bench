@@ -16,6 +16,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TruthDisclaimer from '../components/bench/TruthDisclaimer.astro';
+import GpuDiagnosisNotice from '../components/bench/GpuDiagnosisNotice.astro';
 ---
 
 <BaseLayout
@@ -55,6 +56,8 @@ import TruthDisclaimer from '../components/bench/TruthDisclaimer.astro';
           result locally on this page.
         </p>
       </div>
+
+      <GpuDiagnosisNotice id="gpu-diag-live" />
 
       <button type="button" id="start-btn" class="test-intro__start-btn">
         ▶ START 15-SECOND TEST
@@ -207,6 +210,15 @@ import TruthDisclaimer from '../components/bench/TruthDisclaimer.astro';
     <!-- end #test-ui -->
   </main>
 </BaseLayout>
+
+<script>
+  // Stage-1 diagnosis before the run: software renderer or no WebGPU.
+  import { detectHardware } from '../bench/hardware-detect';
+  import { diagnoseLive, renderDiagnosis } from '../bench/diagnosis';
+  detectHardware()
+    .then(hw => renderDiagnosis(document.getElementById('gpu-diag-live'), diagnoseLive(hw.gpu.name)))
+    .catch(() => {});
+</script>
 
 <style>
   .test-running {
