@@ -1,8 +1,7 @@
 User-agent: *
 Allow: /
-# Result pages are user-shared, not search-indexable.
-# Privacy policy promises this — enforce it here.
-Disallow: /r/
+# Result pages (/r/) carry noindex,nofollow. Do NOT disallow them here: a
+# blocked crawler never sees the noindex and may list the bare URL anyway.
 
 # AI crawlers — explicit allow on public pages, but no result pages.
 User-agent: GPTBot

@@ -15,7 +15,7 @@ export const GET: APIRoute = () => {
     { loc: `${SITE}/methodology/`, lastmod: '2026-11-27', priority: '0.9', changefreq: 'monthly' },
     { loc: `${SITE}/faq/`, lastmod: '2026-11-27', priority: '0.9', changefreq: 'monthly' },
     { loc: `${SITE}/about/`, lastmod: '2026-07-29', priority: '0.7', changefreq: 'monthly' },
-    { loc: `${SITE}/privacy/`, lastmod: '2026-03-15', priority: '0.5', changefreq: 'yearly' },
+    { loc: `${SITE}/privacy/`, lastmod: '2026-12-18', priority: '0.5', changefreq: 'yearly' },
     { loc: `${SITE}/articles/`, lastmod: '2026-07-30', priority: '0.95', changefreq: 'weekly' },
     // Articles
     { loc: `${SITE}/articles/can-my-pc-run-pewdiepie-odysseus-2026/`, lastmod: '2026-07-30', priority: '0.9', changefreq: 'monthly' },

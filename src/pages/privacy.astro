@@ -126,9 +126,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <h2>Result URLs and discoverability</h2>
         <p>
           When your benchmark completes, you get a permalink like <code>9bench.com/r/abc12345</code>. This URL
-          is shareable. We mark it <code>noindex,nofollow</code> via meta tag and <code>Disallow: /r/</code>
-          in <code>robots.txt</code>, so respectful search engines won't index it. (Crawlers that ignore
-          <code>robots.txt</code> can still find it — treat the URL as semi-public.)
+          is shareable. We mark it <code>noindex,nofollow</code>, so search engines that respect this won't
+          list it. Search engines may open the page to read that instruction; AI crawlers we know of are
+          asked in <code>robots.txt</code> not to open it at all. Anyone who has the link can open it, so
+          treat the URL as semi-public.
         </p>
         <p>
           The result may also be visible on the leaderboard at <code>/top</code> if your score is in the top 50.
@@ -198,7 +199,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <h2>Changes to this policy</h2>
         <p>
           We'll update this page if anything changes. The last-modified date appears below.
-          Last meaningful update: 2026-04-29 (privacy hardening pass — removed fingerprint
+          Last meaningful update: 2026-12-18 (how search engines handle result pages). Before that: 2026-04-29 (privacy hardening pass — removed fingerprint
           claim, server-side User-Agent shortening, swapped GA4 for Cloudflare Web Analytics,
           disclosed CDN fetches for the Live LLM test, added pre-test consent box).
         </p>
