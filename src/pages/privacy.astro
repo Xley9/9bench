@@ -98,18 +98,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             your IP and User-Agent during this download.
           </li>
           <li>
-            A small open LLM (~250 MB to 1.7 GB depending on your browser memory headroom) from
+            A small open LLM (about 85 MB on phones and low-memory devices, about 482 MB otherwise) from
             Hugging Face's CDN. Hugging Face can see your IP and User-Agent during this download.
           </li>
         </ul>
         <p>
-          After download, the model runs <strong>entirely on your machine</strong> via WebAssembly + WebGPU.
+          After download, the model runs <strong>entirely on your machine</strong> via WebAssembly.
           Prompts, generated tokens, and inference timings stay in your browser tab. Nothing about what
           you generate is sent to us, jsDelivr, or Hugging Face.
         </p>
         <p>
-          If you'd rather not pay this network cost / disclosure, simply don't click the button. The
-          calibrated estimates above the button work without it.
+          If you'd rather not pay this network cost / disclosure, simply don't click the button.
         </p>
       </section>
 
