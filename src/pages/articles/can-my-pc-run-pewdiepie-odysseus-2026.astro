@@ -26,9 +26,7 @@ const props = {
     { q: 'How much memory do local models in Odysseus actually need?', a: "It's model math, not app math: a 7B model at Q4 quantization is ~4 GB of weights plus KV cache — roughly 6 GB of free memory in practice. 13B Q4 needs ~10 GB, 70B Q4 ~40+ GB. Odysseus's own hardware-fit logic (as of July 2026) wants 1.2×–1.5× headroom over the raw requirement before it calls a fit 'good' or 'perfect'." }
   ],
   relatedArticles: [
-    { slug: 'can-my-pc-run-it-15-second-test-2026', title: 'Can My PC Run It? Test in 15 Seconds', emoji: '🎯' },
     { slug: 'how-much-vram-do-you-need-for-local-llm-2026', title: 'How Much VRAM Do You Need for Local LLMs?', emoji: '💾' },
-    { slug: 'run-local-llm-on-8gb-vram-2026-reality-check', title: 'Run Local LLMs on 8 GB VRAM — Reality Check', emoji: '🪙' }
   ]
 };
 ---

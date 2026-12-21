@@ -1,3 +1,17 @@
 # Cloudflare Pages routing — redirect /r/<id> to /r/index.html (handled client-side)
 /r/:id /r/ 200
 /r/:id/ /r/ 200
+/articles/best-gpu-for-local-llm-2026 /articles/how-much-vram-do-you-need-for-local-llm-2026/ 301
+/articles/best-gpu-for-local-llm-2026/ /articles/how-much-vram-do-you-need-for-local-llm-2026/ 301
+/articles/best-laptop-for-local-ai-2026 /articles/how-much-vram-do-you-need-for-local-llm-2026/ 301
+/articles/best-laptop-for-local-ai-2026/ /articles/how-much-vram-do-you-need-for-local-llm-2026/ 301
+/articles/run-local-llm-on-8gb-vram-2026-reality-check /articles/how-much-vram-do-you-need-for-local-llm-2026/ 301
+/articles/run-local-llm-on-8gb-vram-2026-reality-check/ /articles/how-much-vram-do-you-need-for-local-llm-2026/ 301
+/articles/test-pc-stable-diffusion-xl-15-seconds /gpu-test/ 301
+/articles/test-pc-stable-diffusion-xl-15-seconds/ /gpu-test/ 301
+/articles/can-my-pc-run-it-15-second-test-2026 / 301
+/articles/can-my-pc-run-it-15-second-test-2026/ / 301
+/articles/how-many-cpu-cores-do-you-need-2026 /cpu-test/ 301
+/articles/how-many-cpu-cores-do-you-need-2026/ /cpu-test/ 301
+/articles/userbenchmark-banned-honest-alternatives-2026 /articles/userbenchmark-alternatives-2026/ 301
+/articles/userbenchmark-banned-honest-alternatives-2026/ /articles/userbenchmark-alternatives-2026/ 301

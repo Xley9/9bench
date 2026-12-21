@@ -6,6 +6,7 @@ const props = {
   description: 'Browser-based hardware tests in 2026 — how WebGPU, WebAssembly, and Web Workers let you benchmark without installing anything. Step-by-step guide for any device.',
   slug: 'how-to-test-cpu-gpu-ram-online-no-download',
   publishedDate: '2026-04-27',
+  updatedDate: '2026-12-21',
   readingMinutes: 11,
   category: 'How-To',
   primaryKeyword: 'test pc speed online',
@@ -83,8 +84,10 @@ const props = {
     measure single-core + multi-core CPU performance honestly.
   </p>
   <p>
-    The catch: browsers serialize crypto.subtle calls internally for security, so multi-core
-    efficiency in browser is typically 30-60% of native. This is a known limit, not a bug.
+    The catch: at the small payload 9bench hashes, every call crosses into the browser's crypto machinery,
+    and that overhead — not the CPU — dominates the measurement. In our own check against Geekbench 7 on
+    two laptops (one run each), the CPU ranking came out inverted (<a href="/methodology/">methodology</a>). Use the CPU number to compare runs on the same
+    machine, not to rank different CPUs.
   </p>
 
   <h3>3. TypedArrays + WebAssembly memory</h3>
@@ -94,8 +97,9 @@ const props = {
     sequential and random access happens — that's RAM bandwidth and latency.
   </p>
   <p>
-    The catch: V8 doesn't fully vectorize these operations, so RAM bandwidth measurements in browser
-    are typically 30-50% of what native memcpy benchmarks show. Still useful for relative comparison.
+    The catch: the browser decides how these loops run, so the numbers sit well below what native
+    memory tools report and are not comparable to them. They are useful for comparing machines and
+    settings in the same browser.
   </p>
 
   <h2>Step-by-step: how to test your hardware online</h2>
@@ -104,7 +108,7 @@ const props = {
   <ul>
     <li>A modern browser: <strong>Chrome 113+, Edge 113+, Firefox 147+, or Safari 26+</strong></li>
     <li>Internet connection (only to load the page; the test itself is offline)</li>
-    <li>Recommended: laptop plugged in (battery throttling drops scores ~30%)</li>
+    <li>Recommended: laptop plugged in (many laptops throttle on battery)</li>
     <li>Recommended: close background apps + other tabs for clean measurement</li>
   </ul>
 
@@ -149,7 +153,7 @@ const props = {
     The result card shows your overall <strong>9bench score</strong> and a verdict:
   </p>
   <ul>
-    <li><strong>4000+:</strong> Elite tier (top 5%)</li>
+    <li><strong>4000+:</strong> Elite tier</li>
     <li><strong>2500-4000:</strong> High-end performer</li>
     <li><strong>1700-2500:</strong> Strong mainstream</li>
     <li><strong>1000-1700:</strong> Mid-range standard</li>
@@ -236,10 +240,22 @@ const props = {
   </table>
 
   <p>
-    For 90% of users, <a href="/">9bench</a> answers the question "is my PC fast enough?" in
-    a fraction of the time of native tools. For the remaining 10% with specific needs (review
-    benchmarking, sustained-load testing, disk performance), the native tools above are still
-    the right choice.
+    For a quick “is this machine fast enough?” check, <a href="/">9bench</a> answers in about
+    15 seconds. For review-grade numbers, sustained-load testing or disk speed, the native tools above
+    are the right choice.
+  </p>
+
+  <h2>Testing a used laptop before you buy</h2>
+  <p>
+    A browser test is handy when you are looking at a second-hand laptop and cannot install anything:
+    open <a href="/">9bench.com</a> on the seller's machine, plug it in, close other programs and run the
+    test. You get the GPU compute, CPU and memory numbers of that exact machine, and the result page tells
+    you if the browser drew without the graphics card (a sign that acceleration or the graphics driver is
+    off). It does not check the battery, screen, keyboard or storage — test those separately.
+  </p>
+  <p>
+    Only need one part? Use the single <a href="/cpu-test/">CPU</a>, <a href="/gpu-test/">GPU</a> or
+    <a href="/ram-test/">RAM</a> test.
   </p>
 
   <h2>Sources + further reading</h2>
