@@ -17,6 +17,7 @@
 
 import { ImageResponse } from 'workers-og';
 import { poolPercentile } from './_lib/aggregates';
+import { gpuPeers } from './_lib/gpu-peers';
 
 interface Env {
   DB: D1Database;
@@ -100,10 +101,12 @@ function resultCard(args: {
   measured: { gpu: boolean; cpuSingle: boolean; cpuMulti: boolean; ram: boolean };
   /** false ⇒ below the scoring floor */
   scorable: boolean;
+  /** same-GPU comparison headline, or null */
+  peerLine: string | null;
 }): string {
   const { score, tier, hash, gpuName, cores, gflops, ram,
           scoreGpu, scoreCpuSingle, scoreCpuMulti, scoreRam,
-          total, percentile, aiTier, gpuMeasured, measured, scorable } = args;
+          total, percentile, aiTier, gpuMeasured, measured, scorable, peerLine } = args;
 
   const basis: 'full' | 'cpu+ram' | 'gpu+cpu' | 'insufficient' =
     !scorable ? 'insufficient'
@@ -284,6 +287,10 @@ function resultCard(args: {
           color: ${TOKENS.fg2}; display: flex;
           font-variant-numeric: tabular-nums;
         ">${hwLine}${measured.gpu ? ` · ${gflops.toFixed(0)} GFLOPS` : ''}${measured.ram ? ` · ${ram.toFixed(1)} GB/s` : ''}</div>
+        ${peerLine ? `<div style="
+          font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+          color: ${TOKENS.accent}; display: flex;
+        ">${escape(peerLine)}</div>` : ''}
         <div style="
           font-family: 'JetBrains Mono', monospace; font-size: 12px;
           color: ${TOKENS.fg3}; display: flex; letter-spacing: 0.04em;
@@ -523,7 +530,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
         SELECT created_at, score_overall, score_gpu, score_cpu_single, score_cpu_multi, score_ram,
                gpu_gflops, gpu_name, cpu_cores, cpu_hashes_single, cpu_hashes_multi,
                ram_read_gbs, ram_write_gbs,
-               ai_tier
+               ai_tier, ua_short, estimator_version
         FROM results WHERE id = ?
       `).bind(id).first<any>();
 
@@ -562,6 +569,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
           percentile = Math.round(((lowerRow?.c || 0) / total) * 100);
         }
 
+        const peers = scorable ? await gpuPeers({ db: env.DB, waitUntil }, row) : null;
+
         cardHtml = resultCard({
           score:          row.score_overall,
           tier:           tierFor(row.score_overall),
@@ -585,6 +594,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
             ram: ramMeasured,
           },
           scorable,
+          peerLine: peers ? `GPU: ${peers.headline}` : null,
         });
         isResult = true;
       }

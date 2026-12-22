@@ -170,6 +170,25 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
         </article>
       </section>
 
+      <!-- Same-GPU comparison (functions/_lib/gpu-peers.ts). Hidden unless the
+           API returns one: identifiable model + enough comparable setups. -->
+      <section class="peers" id="gpu-peers" aria-labelledby="peers-headline" hidden>
+        <p class="peers__eyebrow">— This run vs. the same GPU</p>
+        <h2 class="peers__headline" id="peers-headline">—</h2>
+        <div class="peers__scale" id="peers-scale" aria-hidden="true">
+          <span class="peers__range" id="peers-range"></span>
+          <span class="peers__median" id="peers-median"></span>
+          <span class="peers__you" id="peers-you"></span>
+        </div>
+        <p class="peers__detail tnum" id="peers-detail">—</p>
+        <p class="peers__note" id="peers-note">—</p>
+        <div class="peers__actions">
+          <button type="button" class="peers__btn" id="peers-copy">COPY COMPARISON</button>
+          <button type="button" class="peers__btn" id="peers-x">POST ON X</button>
+          <a class="peers__how" href="/methodology/#same-gpu">How we compare</a>
+        </div>
+      </section>
+
       <!-- ── AI Capabilities Section (Phase G + H — differentiator) ──
            This is the section UserBenchmark / Geekbench / Cinebench do not
            have. 2026 hardware purchase is increasingly driven by "can it
@@ -489,6 +508,7 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
                   <span class="trading-card__comp-value tnum" id="card-ram">—</span>
                 </div>
               </div>
+              <div class="trading-card__peers" id="card-peers" hidden></div>
               <div class="trading-card__pct" id="card-pct">—</div>
               <div class="trading-card__url" id="card-url">9bench.com/r/—</div>
             </div>
@@ -500,7 +520,7 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
               BEAT MY SCORE →
               <span class="share-actions__url" id="share-url-display">9bench.com/r/—</span>
             </a>
-            <button type="button" class="share-actions__btn" id="share-png">↓ DOWNLOAD CARD AS PNG · 1080×1350</button>
+            <button type="button" class="share-actions__btn" id="share-png">↓ DOWNLOAD CARD AS PNG</button>
             <button type="button" class="share-actions__btn" id="share-link">🔗 COPY LINK</button>
             <button type="button" class="share-actions__btn" id="share-twitter">𝕏 / TWITTER</button>
             <button type="button" class="share-actions__btn" id="share-reddit">🟧 POST TO REDDIT</button>
@@ -534,7 +554,7 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
 
 <style>
   .result-page {
-    padding: 24px 0 56px;
+    padding-block: 24px 56px; /* keep the side padding of .container */
     /* Reserve viewport height while the result loads client-side.
        Without this the tiny loading state gets replaced by the tall
        result card and everything below (footer) jumps — RUM measured
@@ -683,11 +703,11 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
   /* Main two-column area */
   .result__main {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 48px;
   }
   @media (min-width: 1024px) {
-    .result__main { grid-template-columns: 1.4fr 1fr; gap: 48px; }
+    .result__main { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; }
   }
   .result__section-h {
     font-family: var(--mono);
@@ -855,6 +875,99 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
   }
 
   /* ── Component Imbalance Callout (Phase G.4) ─────────────────── */
+  .peers {
+    margin: 0 0 40px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+  }
+  .peers__eyebrow {
+    margin: 0 0 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .peers__headline {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--fg);
+  }
+  .peers__scale {
+    position: relative;
+    height: 24px;
+    margin: 22px 0 14px;
+  }
+  .peers__scale::before {
+    content: '';
+    position: absolute;
+    inset: 11px 0 auto;
+    height: 2px;
+    background: var(--line);
+  }
+  .peers__range,
+  .peers__median,
+  .peers__you { position: absolute; }
+  .peers__range { top: 8px; height: 8px; background: var(--fg-3); opacity: 0.55; }
+  .peers__median { top: 4px; width: 2px; height: 16px; margin-left: -1px; background: var(--fg-2); }
+  .peers__you {
+    top: 4px;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border: 3px solid var(--bg-2);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .peers__detail {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--fg);
+  }
+  .peers__note {
+    margin: 10px 0 0;
+    max-width: 70ch;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--fg-2);
+  }
+  .peers__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    margin-top: 18px;
+  }
+  .peers__btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .peers__btn:hover { border-color: var(--accent); color: var(--accent); }
+  .peers__how {
+    padding: 12px 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fg-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .imbalance-callout {
     display: flex;
     gap: 14px;
@@ -2196,6 +2309,58 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
     return `Functional everyday machine. Replacement cycle approaching for creative or technical work.`;
   }
 
+  interface GpuPeers {
+    label: string; setups: number; runs: number;
+    p10: number; median: number; p90: number;
+    band: 'fastest' | 'faster' | 'typical' | 'slower' | 'slowest';
+    headline: string;
+  }
+
+  /** Same-GPU comparison. All text goes through textContent (the label is client-supplied). */
+  function renderGpuPeers(p: GpuPeers | null, gflops: number, url: string) {
+    const section = document.getElementById('gpu-peers');
+    if (!section || !p) return;
+    const num = (x: number) => x.toLocaleString('en-US', { maximumFractionDigits: x < 100 ? 1 : 0 });
+    setText('#peers-headline', p.headline);
+    setText('#peers-detail',
+      `This run: ${num(gflops)} GFLOPS · median ${num(p.median)} · middle 80%: ${num(p.p10)} to ${num(p.p90)} (${p.setups} setups, ${p.runs} runs)`);
+    const slow = p.band === 'slower' || p.band === 'slowest';
+    setText('#peers-note', (slow
+      ? 'One slow run does not mean the card is faulty. Battery or power-saving mode, heat, other programs using the GPU or an older driver can all lower it. Plug in, close other programs and run the test again. '
+      : '')
+      + (/Laptop/.test(p.label) ? 'Laptop makers set different power limits for the same GPU, so a wide range is normal. ' : '')
+      + 'A setup is a combination of GPU name, CPU core count, browser version and operating system, not a verified device.');
+
+    // Position on a linear GFLOPS scale that always contains the run and the middle 80%.
+    const lo = Math.min(p.p10, gflops), hi = Math.max(p.p90, gflops);
+    const pos = (x: number) => 4 + ((x - lo) / ((hi - lo) || 1)) * 92;
+    const range = document.getElementById('peers-range')!;
+    range.style.left = `${pos(p.p10)}%`;
+    range.style.width = `${pos(p.p90) - pos(p.p10)}%`;
+    document.getElementById('peers-median')!.style.left = `${pos(p.median)}%`;
+    document.getElementById('peers-you')!.style.left = `${pos(gflops)}%`;
+
+    const card = document.getElementById('card-peers');
+    if (card) { card.textContent = `GPU: ${p.headline}`; card.hidden = false; }
+
+    const text = `${p.headline} on 9bench: ${num(gflops)} GFLOPS in the browser (median ${num(p.median)}, ${p.setups} setups).`;
+    document.getElementById('peers-copy')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      try {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+        btn.textContent = '✓ COPIED';
+        setTimeout(() => { btn.textContent = 'COPY COMPARISON'; }, 1500);
+      } catch {
+        prompt('Copy this text:', `${text} ${url}`);
+      }
+    });
+    document.getElementById('peers-x')?.addEventListener('click', () => {
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${text} ${url}`)}`,
+        '_blank', 'noopener,width=560,height=600');
+    });
+    section.hidden = false;
+  }
+
   async function load() {
     if (!/^[a-f0-9]{8}$/.test(resultId)) {
       loadingEl.hidden = true;
@@ -2291,7 +2456,7 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
         : basis === 'cpu+ram' ? 'CPU+RAM-only runs' : 'GPU+CPU-only runs';
       if (total >= PERCENTILE_MIN_N) {
         setText('#result-rank',
-          `Faster than ${percentile}% of ${poolLabel} · Ranked ${ordinal(total - Math.round(total * percentile / 100))} of ${fmt(total)}.`
+          `Faster than ${percentile}% of ${poolLabel} · Ranked ${ordinal(data.rank ?? Math.max(1, total - Math.round(total * percentile / 100)))} of ${fmt(total)}.`
           + (basis === 'full' ? '' : ' Full CPU+GPU+RAM runs are ranked separately.'));
       } else {
         setText('#result-rank', basis === 'full'
@@ -2377,6 +2542,10 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
       setText('#permalink-url',     url);
       ($('#share-beat')! as HTMLAnchorElement).href = url;
 
+      // ── Same-GPU comparison ──────────────────────────────────
+      const peers: GpuPeers | null = data.gpuPeers ?? null;
+      renderGpuPeers(peers, Number(r.gpu?.gflops ?? 0), url);
+
       // ── Component imbalance callout (Phase G.4) ──────────────
       // Identify the weakest non-RAM component (RAM is excluded because
       // it's structurally low in browsers — the disclaimer covers that).
@@ -2393,7 +2562,7 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
       resultEl.hidden = false;
 
       // ── Wire share buttons ───────────────────────────────────
-      wireShareButtons(r, percentile, total, tier, url);
+      wireShareButtons(r, percentile, total, tier, url, peers);
 
       // ── Wire live LLM test (Phase L) ──────────────────────────
       // Reads memory headroom from r.ai if available; falls back to
@@ -2432,8 +2601,10 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
    * Wire all the share-action buttons. Each is independent so a failure
    * in one (e.g. clipboard blocked) doesn't break the others.
    */
-  function wireShareButtons(r: any, percentile: number, total: number, tier: any, url: string) {
-    const shareTextStr = shareText(r.scores.overall, total >= PERCENTILE_MIN_N ? percentile : undefined);
+  function wireShareButtons(r: any, percentile: number, total: number, tier: any, url: string, peers: GpuPeers | null) {
+    const shareTextStr = shareText(r.scores.overall, total >= PERCENTILE_MIN_N ? percentile : undefined)
+      // Slow results are only shared with the comparison's own buttons.
+      + (peers && !peers.band.startsWith('slow') ? ` GPU: ${peers.headline}.` : '');
 
     // Copy link
     $('#share-link')?.addEventListener('click', async (e) => {
@@ -2473,10 +2644,10 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
       btn.disabled = true;
       btn.textContent = '⏳ RENDERING…';
       try {
-        // 3x pixelRatio for crisp 1080×1350 export — Twitter/Reddit display
-        // images at 1080px wide; 3x of our 360px card width = 1080px exact.
+        // Always export 1080px wide (what Twitter/Reddit display); the card is
+        // 360px wide, or narrower on small phones.
         const dataUrl = await toPng(card, {
-          pixelRatio: 3,
+          pixelRatio: 1080 / card.offsetWidth,
           backgroundColor: '#0A0A0A',
           cacheBust: true,
         });
@@ -2502,6 +2673,7 @@ import { tierFor, PERCENTILE_MIN_N } from '../../components/bench/tier-system';
         result: r,
         percentile,
         total,
+        gpuPeers: peers,
         exportedAt: new Date().toISOString(),
       }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');

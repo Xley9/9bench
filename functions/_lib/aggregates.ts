@@ -180,19 +180,21 @@ async function getPool(ctx: CacheCtx, g: number, r: number, e: number): Promise<
 export async function poolPercentile(
   ctx: CacheCtx,
   o: { gpu: 0 | 1; ram: 0 | 1; est: 1 | 2 | 'any'; score: number; createdAt?: number },
-): Promise<{ percentile: number; total: number } | null> {
+): Promise<{ percentile: number; total: number; rank: number } | null> {
   const ests = o.est === 'any' ? [1, 2] : [o.est];
   const pools = await Promise.all(ests.map((e) => getPool(ctx, o.gpu, o.ram, e)));
   if (pools.some((p) => !p)) return null;
-  let lower = 0, total = 0, at = Infinity;
+  let lower = 0, higher = 0, total = 0, at = Infinity;
   for (const p of pools as { scores: number[]; at: number }[]) {
     lower += lowerBound(p.scores, o.score);
+    higher += p.scores.length - lowerBound(p.scores, o.score + 1); // scores are integers
     total += p.scores.length;
     at = Math.min(at, p.at);
   }
   if (o.createdAt != null && o.createdAt > at) total += 1;
   total = total || 1;
-  return { percentile: Math.round((lower / total) * 100), total };
+  // Nobody is faster than 100% of a pool they are part of.
+  return { percentile: Math.min(99, Math.round((lower / total) * 100)), total, rank: higher + 1 };
 }
 
 export async function getStats(ctx: CacheCtx): Promise<{ total_runs: number; gpu_models_seen: number; last_24h: number } | null> {

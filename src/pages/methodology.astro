@@ -94,6 +94,7 @@ const FAQ = [
         <li><a href="#formulas">2. The formulas</a></li>
         <li><a href="#composite">3. Composite weighting</a></li>
         <li><a href="#tiers">4. Tier brackets</a></li>
+        <li><a href="#same-gpu">Comparison with the same GPU</a></li>
         <li><a href="#limits">5. What we cannot measure</a></li>
         <li><a href="#validation">6. Validation vs native</a></li>
         <li><a href="#faq">7. FAQ</a></li>
@@ -263,6 +264,36 @@ const FAQ = [
           <tr><td>Patient & honest</td>                    <td>≥ 0</td>   <td>It still gets the job done</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section id="same-gpu" class="methodology__section">
+      <h2 class="section-h">Comparison with the same GPU</h2>
+      <p class="methodology__p">
+        When the browser reports a specific GPU model, the result page shows where the run's GFLOPS
+        sit among other runs that reported the same model. The rules:
+      </p>
+      <ul class="methodology__list">
+        <li>Only runs on the current estimator (v3.6 or later) in Chrome or Edge 150 or newer count.
+          In our data, some cards reached far higher GFLOPS in older browser versions, and
+          Firefox reports a stand-in name for whole groups of cards.</li>
+        <li>Family names such as “Intel UHD Graphics”, “Iris Xe” or “Apple GPU” cover several chips,
+          so those runs get no comparison.</li>
+        <li>Repeat runs with the same GPU name, CPU core count, browser version and operating system are merged into
+          one <strong>setup</strong> at their median. We store no device ID, so a setup is not a
+          device: a PC counts again after a browser update, and two identical PCs count once.</li>
+        <li>A model needs at least 20 setups from 6 different combinations of core count and browser.
+          On December 22, 2026 that was true for 29 models.</li>
+        <li>Within 10% of the median we call a run typical, because repeat runs often differ by
+          several percent, and on some machines by much more. We skip that label for models with few
+          setups near the median. Otherwise we give its position in steps of 10%,
+          not a percentage faster or slower: some models form two clusters, where one typical value
+          would mislead. The reference is recalculated about once a day.</li>
+      </ul>
+      <p class="methodology__p">
+        The comparison describes one run, not the health of a graphics card. The name and the speed come
+        from two different browser interfaces, and on machines with more than one GPU we cannot
+        verify that both refer to the same one.
+      </p>
     </section>
 
     <!-- Section 5 -->
@@ -522,6 +553,19 @@ const FAQ = [
           GPU measurement collapsed the overall score. Now the weights
           renormalize over CPU + RAM (45/65 · 20/65), those runs rank in their
           own percentile pool, and the leaderboard only lists GPU-measured runs.
+        </li>
+      </ul>
+
+      <h3 class="methodology__h3">v3.10 — December 22, 2026</h3>
+      <ul class="methodology__list">
+        <li>
+          <strong>Comparison with the same GPU.</strong> Result pages, the share card and the link
+          preview now show where a run sits among other runs that reported the same GPU model, if we
+          have enough of them. <a href="#same-gpu">The rules</a>. No score or formula changes.
+        </li>
+        <li>
+          <strong>Exact rank.</strong> The rank was derived from the rounded percentile, so the best
+          runs read “faster than 100%” and “ranked 0th”. It is now counted directly.
         </li>
       </ul>
 
@@ -974,7 +1018,7 @@ const FAQ = [
 </BaseLayout>
 
 <style>
-  .methodology { padding: 24px 0 56px; max-width: 880px; }
+  .methodology { padding-block: 24px 56px; max-width: 880px; }
 
   .methodology__hero { padding: 56px 0 40px; }
   .methodology__h1 {

@@ -795,6 +795,7 @@ body {
 
 .trading-card {
   width: 360px;
+  max-width: 100%;
   padding: 24px;
   background: var(--bg-2);
   border: 1px solid var(--accent);
@@ -866,6 +867,15 @@ body {
   font-family: var(--sans);
   color: var(--fg);
   font-variant-numeric: tabular-nums;
+}
+.trading-card__peers {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--accent);
 }
 .trading-card__pct {
   margin-top: 14px;

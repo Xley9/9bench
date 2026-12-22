@@ -70,7 +70,7 @@ async function releaseLease(db: D1Database, group: string): Promise<void> {
  * completion. On failure the lease is deliberately NOT released: it expires on its own after
  * `leaseMs`, which is the back-off for a refresh that keeps failing.
  */
-async function runRefresh(db: D1Database, group: string, refresh: () => Promise<void>, leaseMs: number): Promise<boolean> {
+export async function runRefresh(db: D1Database, group: string, refresh: () => Promise<void>, leaseMs: number): Promise<boolean> {
   try {
     if (!(await acquireLease(db, group, leaseMs))) return false;
   } catch (e: any) {

@@ -5,6 +5,7 @@
 // search); the original live queries remain as the fallback.
 
 import { poolPercentile } from '../../_lib/aggregates';
+import { gpuPeers } from '../../_lib/gpu-peers';
 
 interface Env {
   DB: D1Database;
@@ -21,7 +22,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env, waitUntil 
 
   try {
     const row = await env.DB.prepare(`
-      SELECT id, created_at, score_overall, score_gpu, score_cpu_single, score_cpu_multi, score_ram,
+      SELECT id, created_at, ua_short, score_overall, score_gpu, score_cpu_single, score_cpu_multi, score_ram,
              gpu_gflops, gpu_name, cpu_cores, cpu_hashes_single, cpu_hashes_multi,
              ram_read_gbs, ram_write_gbs, ram_latency_ns,
              ai_score, ai_tier, ai_max_alloc_gb, ai_fp16,
@@ -59,6 +60,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env, waitUntil 
     // that clear the scoring floor.
     let percentile = 0;
     let total = 0;
+    let rank: number | null = null;
     if (scorable) {
       // Also split by estimator version — v3.6 changed the multi-core and GPU
       // computation and the old numbers cannot be converted.
@@ -70,6 +72,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env, waitUntil 
       if (cached) {
         total = cached.total;
         percentile = cached.percentile;
+        rank = cached.rank;
       } else {
         // Fallback: the original live queries.
         const POOL = `FROM results WHERE cpu_hashes_multi > 0
@@ -86,6 +89,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env, waitUntil 
         percentile = Math.round(((lowerRow?.c || 0) / total) * 100);
       }
     }
+
+    // Same-GPU comparison; null when there is nothing solid to say.
+    const peers = scorable ? await gpuPeers({ db: env.DB, waitUntil }, row) : null;
 
     // AI block is included only when this row was captured post-Phase-G
     // (older rows have NULL ai_* columns). UI should treat null as
@@ -124,7 +130,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env, waitUntil 
         max: row.worker_elapsed_max_ms,
       } : null,
       percentile,
-      total
+      total,
+      rank,
+      gpuPeers: peers
     }), {
       status: 200,
       headers: {
